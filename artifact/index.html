@@ -553,7 +553,10 @@ function leagueTable(){
 
 /* ---------- Bausteine ---------- */
 const IMG=(f,pos='50% 50%',alt='')=>`<img src="img/${f}" alt="${esc(alt)}" style="object-position:${pos}" loading="lazy">`;
-function ph(img,pos,a,b,sub,extra){return`<section class="ph">${IMG(img,pos)}${extra||''}<div class="tx"><h1>${esc(a)}${b?` <em>${esc(b)}</em>`:''}</h1>${sub?`<p>${sub}</p>`:''}</div></section>`}
+/* Kirmes-Fotos 2026: wechseln bei jedem Klick durch die App */
+const POOL=[['f-368.jpg','50% 74%'],['f-200.jpg','50% 58%'],['f-206.jpg','58% 42%'],['f-339.jpg','50% 62%'],['f-228.jpg','35% 45%'],['f-207.jpg','42% 40%'],['f-335.jpg','42% 30%'],['f-281.jpg','50% 32%'],['f-362.jpg','50% 62%']];
+let NAV=-1;const rot=k=>POOL[(NAV+k)%POOL.length];
+function ph(img,pos,a,b,sub,extra){return`<section class="ph">${IMG(...rot(0))}${extra||''}<div class="tx"><h1>${esc(a)}${b?` <em>${esc(b)}</em>`:''}</h1>${sub?`<p>${sub}</p>`:''}</div></section>`}
 function topbar(){
  const c=curMd();const me=c!=null?standings(c,true).find(r=>r.p===S.me):null;
  return`<header class="top"><span class="logo" aria-hidden="true">${esc(ini(S.meta.team||'TS'))}</span><span class="brand"><b>Tippspiel</b><small>${esc(S.meta.name)}</small></span><span class="me">${me&&me.n?`<span class="rp" title="Dein Platz und deine Punkte"><i>#${me.pos}</i>${me.s} P</span>`:''}${pav(S.me,'')}</span></header>`}
@@ -588,7 +591,7 @@ function vTippen(){
    :`<div class="pair"><input class="sc" inputmode="numeric" maxlength="2" data-m="${esc(m.id)}" data-s="0" value="${t?t[0]:''}" placeholder="–" aria-label="Tore ${esc(m.h)}"><i>:</i><input class="sc" inputmode="numeric" maxlength="2" data-m="${esc(m.id)}" data-s="1" value="${t?t[1]:''}" placeholder="–" aria-label="Tore ${esc(m.a)}"></div>`;
   const foot=lock?`Dein Tipp ${t?`<b class="num">${t[0]}:${t[1]}</b>`:'fehlt'}${v!=null?` <span class="tag ${v===4?'ok':v>0?'tq':''}">${v} Punkte</span>`:''}`:(t?`<span class="ok">${ico('check')}</span>getippt`:'noch offen');
   const qp=lock?'':`<div class="qp" role="group" aria-label="Schnelltipp">${['1:0','2:1','1:1','1:2','0:1'].map(q=>`<button data-qp="${esc(m.id)}" data-v="${q}" aria-label="Schnelltipp ${q}">${q}</button>`).join('')}</div>`;
-  h+=`<article class="match${own?' own':''}" style="--h:${glow(m.h)};--a:${glow(m.a)}">${own?IMG('team.jpg','50% 45%'):''}<div class="mtop"><span>${fmtDay(kick(m))} · ${fmtTime(kick(m))} Uhr</span>${status}</div><div class="mrow"><div class="team">${crest(m.h)}<span>${tn(m.h)}</span></div>${mid}<div class="team">${crest(m.a)}<span>${tn(m.a)}</span></div></div>${formHTML(m)}${qp}<div class="mfoot" id="st-${esc(m.id)}">${foot}</div>${lock?'':`<span class="spr" id="sp-${esc(m.id)}" aria-live="polite">${t?esc(spruch(t[0],t[1],m)):''}</span>`}${lock?others(m):''}</article>`}
+  h+=`<article class="match${own?' own':''}" style="--h:${glow(m.h)};--a:${glow(m.a)}">${own?IMG('team.jpg','50% 72%'):''}<div class="mtop"><span>${fmtDay(kick(m))} · ${fmtTime(kick(m))} Uhr</span>${status}</div><div class="mrow"><div class="team">${crest(m.h)}<span>${tn(m.h)}</span></div>${mid}<div class="team">${crest(m.a)}<span>${tn(m.a)}</span></div></div>${formHTML(m)}${qp}<div class="mfoot" id="st-${esc(m.id)}">${foot}</div>${lock?'':`<span class="spr" id="sp-${esc(m.id)}" aria-live="polite">${t?esc(spruch(t[0],t[1],m)):''}</span>`}${lock?others(m):''}</article>`}
  return h+legend()+`<div class="sh"><h2>Rangliste</h2><a href="#rangliste">Alle</a></div>`+podium(standings(md,true))}
 function others(m){return`<div class="others">${players().map(p=>{const t=S.tips[p]?.[m.id];const v=pts(t,m);return`<span class="chip ${t?(v==null?'':'p'+v):'np'}">${pav(p,'xs')}${esc(nm(p))} <b>${t?t[0]+':'+t[1]:'–'}</b></span>`}).join('')}</div>`}
 function legend(){return`<div class="legend note"><span class="chip p4">Exakt <b>4</b></span><span class="chip p3">Tordifferenz <b>3</b></span><span class="chip p2">Tendenz <b>2</b></span><span class="chip p0">Daneben <b>0</b></span></div>`}
@@ -744,21 +747,21 @@ function vHome(){
  const next=S.fx.filter(m=>[m.h,m.a].includes(S.meta.team)&&!started(m)).sort((a,b)=>kick(a)-kick(b))[0];
  const ntip=next&&myT[next.id];
  const quote=pr.scored?pct(S.fx.filter(m=>m.st==='beendet'&&(pts(myT[m.id],m)??0)>0).length,pr.scored):null;
- let h=`<section class="hero">${IMG('team.jpg','46% 100%','Mannschaftsfoto des TSV Sotzweiler-Bergweiler vor dem Tor, mit blauem und weißem Rauch')}<div class="tx"><h1>${esc(hi)},<br><em>${esc(who)}!</em></h1><p>${esc(line)}</p></div></section>`;
+ let h=`<section class="hero">${IMG(...rot(0),'Fotos vom TSV Sotzweiler-Bergweiler')}<div class="tx"><h1>${esc(hi)},<br><em>${esc(who)}!</em></h1><p>${esc(line)}</p></div></section>`;
  h+=`<section class="kick"><div class="row1"><div><h3>${c.live?(c.live.length>1?c.live.length+' Spiele laufen':'Läuft gerade'):c.next?'Tippschluss in':'Alles angepfiffen'}</h3><div class="vs">${c.m?`${esc(short(c.m.h))} – ${esc(short(c.m.a))}`:'Die Ergebnisse trägt die Spielleitung ein.'}</div></div>${clockHTML(c)}</div>${open?`<a class="btn lime" href="#tippen">${ico('ball')}Jetzt tippen · ${open} offen</a>`:`<a class="btn ghost" href="#tippen">Alle Tipps ansehen</a>`}</section>`;
  h+='<div class="tapes">'+tape(tickerItems(md))+tape(['Pyro im Herzen','Matsch an den Stollen','Kreisliga ist Weltklasse','Wer nicht tippt, holt die Bratwurst','Sotzweiler-Bergweiler'])+'</div>';
  h+=pre();
  const ld=done[done.length-1],LR=ld!=null?report(ld):null;
  if(LR&&LR.per[0]?.s){const k=LR.per[0],ties=LR.per.filter(x=>x.s===k.s&&x.ex===k.ex),mine=LR.per.find(x=>x.p===S.me);
-  h+=`<div class="sh"><h2>Sieger ${ld}. Spieltag</h2><a href="#bericht">Bericht</a></div><a class="win" href="#bericht">${IMG('redsmoke.jpg','65% 35%')}<div class="row">${ties.slice(0,3).map(x=>pav(x.p,'lg')).join('')}</div><div class="wt"><b>${esc(ties.map(x=>nm(x.p)).join(', '))}</b><span>${k.s} Punkte, ${k.ex} exakt${mine&&!ties.includes(mine)?` · du: ${mine.s} Punkte`:''}</span></div></a>`}
+  h+=`<div class="sh"><h2>Sieger ${ld}. Spieltag</h2><a href="#bericht">Bericht</a></div><a class="win" href="#bericht">${IMG(...rot(1))}<div class="row">${ties.slice(0,3).map(x=>pav(x.p,'lg')).join('')}</div><div class="wt"><b>${esc(ties.map(x=>nm(x.p)).join(', '))}</b><span>${k.s} Punkte, ${k.ex} exakt${mine&&!ties.includes(mine)?` · du: ${mine.s} Punkte`:''}</span></div></a>`}
  h+=`<div class="sh"><h2>Dein Stand</h2><a href="#spieler/${encodeURIComponent(S.me)}">Dein Profil</a></div><div class="bento">
-  <a class="bx rank" href="#rangliste">${IMG('fans2.jpg','55% 50%')}<small>Platz</small><div><b>${me&&me.n?me.pos:'–'}</b><span>von ${rows.length} Tippern ${tr?`<span class="trend up">${tr>0?'▲':'▼'}${Math.abs(tr)}</span>`:''}</span></div></a>
+  <a class="bx rank" href="#rangliste">${IMG(...rot(2))}<small>Platz</small><div><b>${me&&me.n?me.pos:'–'}</b><span>von ${rows.length} Tippern ${tr?`<span class="trend up">${tr>0?'▲':'▼'}${Math.abs(tr)}</span>`:''}</span></div></a>
   <div class="bx lime"><small>Punkte</small><b>${pr.pts}</b><span>${pr.scored} Tipps gewertet</span></div>
   <div class="bx pu"><small>Volltreffer</small><b>${pr.exact}</b><span>exakt getippt</span></div>
   <div class="bx wide"><div class="meter"><small>Trefferquote</small><b>${quote!=null?quote+' %':'–'}</b><div class="bar"><i style="width:${quote??0}%"></i></div></div>${IMG('turf.jpg','50% 40%')}</div>
  </div>`;
  h+=window.tippWeb?.homeCard?.()||'';
- if(next)h+=`<div class="sh"><h2>Nächstes Spiel</h2><span class="tag ${ntip?'ok':'pu'}">${ntip?'getippt':'noch offen'}</span></div><a class="ticket" href="#tippen" data-go="${next.md}"><div class="pic">${IMG('stadium.jpg','50% 68%')}<div class="tm">${crest(next.h,'lg')}<span>${tn(next.h)}</span></div><span class="x">VS</span><div class="tm">${crest(next.a,'lg')}<span>${tn(next.a)}</span></div></div><div class="perf"></div><div class="stub"><div><small>Datum</small><b>${esc(fmtDay(kick(next)))}</b></div><div><small>Anstoß</small><b>${fmtTime(kick(next))}</b></div><div class="tip"><small>Dein Tipp</small><b>${ntip?ntip[0]+':'+ntip[1]:'Offen'}</b></div></div></a>`;
+ if(next)h+=`<div class="sh"><h2>Nächstes Spiel</h2><span class="tag ${ntip?'ok':'pu'}">${ntip?'getippt':'noch offen'}</span></div><a class="ticket" href="#tippen" data-go="${next.md}"><div class="pic">${IMG(...rot(3))}<div class="tm">${crest(next.h,'lg')}<span>${tn(next.h)}</span></div><span class="x">VS</span><div class="tm">${crest(next.a,'lg')}<span>${tn(next.a)}</span></div></div><div class="perf"></div><div class="stub"><div><small>Datum</small><b>${esc(fmtDay(kick(next)))}</b></div><div><small>Anstoß</small><b>${fmtTime(kick(next))}</b></div><div class="tip"><small>Dein Tipp</small><b>${ntip?ntip[0]+':'+ntip[1]:'Offen'}</b></div></div></a>`;
  h+=`<div class="sh"><h2>Rangliste</h2><a href="#rangliste">Verlauf</a></div>${podium(rows,98)}<p class="note" style="margin:10px 4px 0">Tipp auf einen Namen, um das Spielerprofil zu sehen.</p>`;
  
  h+=`<div class="sh"><h2>Sammelkarten</h2><span class="tag pu">${got} von ${C.length}</span></div>
@@ -804,7 +807,7 @@ function vSpieler(){
  const f=(k,v,x='')=>`<div class="fact">${x}<div><small>${k}</small><b>${v}</b></div></div>`;
  const own=pr.own.n?pct(pr.own.win,pr.own.n):null;
  const last=done[done.length-1],lastList=last!=null?ofMd(last):[];
- let h=`<a class="back" href="#home">${ico('back')}Zurück</a><section class="pf">${IMG('fans2.jpg','50% 40%')}<div class="who">${pav(p,'')}<div><h1>${esc(nm(p))}</h1><span class="ty">${esc(type)}</span></div></div><div class="sum"><div><b>${me.n?me.pos+'.':'–'}</b><small>Platz von ${rows.length}</small></div><div><b>${pr.pts}</b><small>Punkte</small></div><div><b>${wins}</b><small>Tagessiege</small></div></div></section>`;
+ let h=`<a class="back" href="#home">${ico('back')}Zurück</a><section class="pf">${IMG(...rot(0))}<div class="who">${pav(p,'')}<div><h1>${esc(nm(p))}</h1><span class="ty">${esc(type)}</span></div></div><div class="sum"><div><b>${me.n?me.pos+'.':'–'}</b><small>Platz von ${rows.length}</small></div><div><b>${pr.pts}</b><small>Punkte</small></div><div><b>${wins}</b><small>Tagessiege</small></div></div></section>`;
  h+=`<div class="bento"><div class="bx lime"><small>Volltreffer</small><b>${pr.exact}</b><span>exakte Ergebnisse</span></div><div class="bx pu"><small>Trefferquote</small><b>${quote} %</b><span>mit Punkten</span></div><div class="bx"><small>Schnitt</small><b>${avg.toFixed(1).replace('.',',')}</b><span>Punkte pro Spieltag</span></div><div class="bx"><small>Bester Spieltag</small><b>${best?best.s:'–'}</b><span>${best?best.md+'. Spieltag':'noch keiner'}</span></div></div>`;
  h+=`<div class="sh"><h2>Tippverlauf</h2><span class="tag tq">${played.length} Spieltage</span></div><div class="panel">${hist.length?barChart(hist,ranks,rows.length):'<p class="note" style="margin:0">Noch kein Spieltag gewertet.</p>'}</div>`;
  h+=`<div class="sh"><h2>Tippverhalten</h2><span class="tag">${pr.n} Tipps</span></div><div class="panel"><h3>So tippt ${esc(nm(p))}</h3>${stack([['h',pr.home,'Heimsieg'],['d',pr.draw,'Remis'],['a',pr.away,'Auswärtssieg']])}<div class="gap"></div><h3>So oft lag der Tipp richtig</h3>${stack([['x4',cnt[4],'Exakt'],['x3',cnt[3],'Differenz'],['x2',cnt[2],'Tendenz'],['x0',cnt[0],'Daneben']])}</div>
@@ -870,7 +873,7 @@ function render(force){
  $('#main').innerHTML=topbar()+v();
  requestAnimationFrame(()=>{for(const on of document.querySelectorAll('.dchip[aria-pressed=true]')){const p=on.parentElement;p.scrollLeft=Math.max(0,on.offsetLeft-p.clientWidth/2+on.clientWidth/2)}})
 }
-function route(){const v=location.hash.slice(1);if(v.startsWith('spieler/')){S.view='spieler';S.pid=decodeURIComponent(v.slice(8))}else S.view=['home','tippen','rangliste','bericht','liga','admin'].includes(v)?v:'home';render(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#main').animate([{transform:'translateY(12px)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.16,1,.3,1)'})}
+function route(){NAV++;const v=location.hash.slice(1);if(v.startsWith('spieler/')){S.view='spieler';S.pid=decodeURIComponent(v.slice(8))}else S.view=['home','tippen','rangliste','bericht','liga','admin'].includes(v)?v:'home';render(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#main').animate([{transform:'translateY(12px)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.16,1,.3,1)'})}
 addEventListener('hashchange',()=>{route();scrollTo({top:0})});
 
 /* ---------- Eingaben ---------- */

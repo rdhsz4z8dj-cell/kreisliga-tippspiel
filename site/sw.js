@@ -1,5 +1,5 @@
 /* Service Worker: Offline-Grundgerüst und Push-Benachrichtigungen */
-const V = 'tipp-v1';
+const V = 'tipp-v2';
 const CORE = ['./', 'index.html', 'backend.js', 'config.js', 'supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-96.png', 'img/team.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

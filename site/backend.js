@@ -28,7 +28,7 @@
 
   const AUTH_CSS = `
   #auth{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:end center;overflow:auto}
-  #auth .bg{position:fixed;inset:0 0 auto;height:68vh;background:url(img/team.jpg) 46% 100%/cover}
+  #auth .bg{position:fixed;inset:0 0 auto;height:68vh;background:url(img/team.jpg) 50% 78%/cover}
   #auth .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,29,48,0) 35%,rgba(11,29,48,.35) 70%,var(--bg) 100%)}
   #auth form{position:relative;width:min(560px,100%);padding:0 18px calc(28px + env(safe-area-inset-bottom))}
   #auth h1{font:italic 800 clamp(44px,13vw,64px)/.9 var(--disp);color:#fff;margin:0 0 6px;text-transform:uppercase;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
