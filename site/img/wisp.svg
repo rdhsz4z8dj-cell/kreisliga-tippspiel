@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">
+<defs><filter id="s" x="-40%" y="-40%" width="180%" height="180%">
+<feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="3" seed="5" result="n"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="16" result="b"/>
+<feDisplacementMap in="b" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<g filter="url(#s)">
+<ellipse cx="520" cy="210" rx="90" ry="70" fill="#3cc6e0" opacity=".45"/>
+<ellipse cx="430" cy="120" rx="70" ry="45" fill="#1557c0" opacity=".25"/>
+<ellipse cx="570" cy="80" rx="60" ry="40" fill="#7fd7f0" opacity=".4"/>
+</g></svg>

@@ -1,0 +1,6 @@
+# Nur für die Supabase-CLI: Die Funktionen prüfen den Login selbst.
+[functions.notify]
+verify_jwt = false
+
+[functions.member-reset]
+verify_jwt = false
