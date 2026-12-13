@@ -1,5 +1,5 @@
--- Echter Spielplan Rückrunde und Tabelle als Startwert (nach schema.sql ausführen)
-insert into public.docs(path, data) values
+-- Echter Spielplan Rückrunde und Tabelle als Startwert (läuft einmal beim ersten Start)
+insert into docs(path, data) values
 ('fixtures/md17-sg-bostalsee-2-sv-uberroth-2', '{"md": 17, "ko": "2027-02-24T18:00:00.000Z", "h": "SG Bostalsee 2", "a": "SV Überroth 2", "hg": null, "ag": null, "st": "geplant"}'::jsonb),
 ('fixtures/md17-sg-wadrill-sitzerath-3-spvgg-sotern', '{"md": 17, "ko": "2027-02-24T18:00:00.000Z", "h": "SG Wadrill Sitzerath 3", "a": "Spvgg Sötern", "hg": null, "ag": null, "st": "geplant"}'::jsonb),
 ('fixtures/md17-sg-nahe-2-sc-falscheid-2', '{"md": 17, "ko": "2027-02-24T18:00:00.000Z", "h": "SG Nahe 2", "a": "SC Falscheid 2", "hg": null, "ag": null, "st": "geplant"}'::jsonb),

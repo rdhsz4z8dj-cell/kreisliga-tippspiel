@@ -1,25 +1,34 @@
-/* Service Worker: Offline-Grundgerüst und Push-Benachrichtigungen */
-const V = 'tipp-v2';
-const CORE = ['./', 'index.html', 'backend.js', 'config.js', 'supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-96.png', 'img/team.jpg'];
+/* Service Worker: Offline-Grundgerüst und Push-Benachrichtigungen.
+   Die App liegt hinter der TSV-Cloud-Anmeldung: Seitenaufrufe immer zuerst übers Netz (sonst sieht man die
+   Anmeldung nie), nur echte eigene Dateien cachen, nie /api/... und nie Weiterleitungen. */
+const V = 'tipp-v3';
+const CORE = ['./', 'index.html', 'backend.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-96.png', 'img/team.jpg'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => {
+  // Einzeln und fehlertolerant: eine abgelaufene Anmeldung darf die Installation nicht kaputt machen
+  e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(u, { credentials: 'same-origin', redirect: 'manual' })
+    .then(res => { if (res.ok && res.type === 'basic') return c.put(u, res); }).catch(() => {})))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+const cacheable = res => res && res.ok && res.type === 'basic' && !res.redirected;
 
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-  if (u.origin !== location.origin && !fonts) return; // Supabase & Co. immer live
+  if (u.origin !== location.origin && !fonts) return;
+  if (u.origin === location.origin && (u.pathname.startsWith('/api/') || u.pathname.startsWith('/oauth2/') || u.pathname === '/healthz')) return; // immer live
   if (r.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(u.pathname)) {
-    // Erst Netz (damit Updates sofort da sind), offline aus dem Cache
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); return res; })
+    // Erst Netz (Updates und Anmeldung), nur offline aus dem Cache
+    e.respondWith(fetch(r).then(res => { if (cacheable(res)) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })
       .catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
     return;
   }
   // Bilder, Icons, Schriften: erst Cache
-  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })));
+  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (cacheable(res) || (fonts && res.type === 'opaque')) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })));
 });
 
 self.addEventListener('push', e => {

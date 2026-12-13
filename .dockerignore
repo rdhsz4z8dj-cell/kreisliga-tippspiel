@@ -1,0 +1,6 @@
+*
+!server/
+!site/
+server/node_modules/
+site/config.js
+site/supabase.js
