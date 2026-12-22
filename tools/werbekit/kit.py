@@ -237,7 +237,7 @@ y = label(img, 52, 150, 'SO BIST DU', 124, WHITE, NAVY, angle=-3)
 y = label(img, 64, y - 26, 'DABEI.', 124, LIME, LIMEINK, angle=-3)
 d = ImageDraw.Draw(img)
 steps = [('Link aus der Gruppe öffnen', 'Kein App Store, läuft im Browser.'),
-         ('Mit Team-Code registrieren', 'Name, E-Mail, Passwort.'),
+         ('Mit TSV-Deckel anmelden', 'Gleicher Benutzername, gleiches Passwort.'),
          ('Aufs Handy holen', '„Zum Home-Bildschirm“ und Erinnerungen an.')]
 yy = 640
 for i, (t, s) in enumerate(steps):
@@ -246,13 +246,13 @@ for i, (t, s) in enumerate(steps):
     d.text((190, yy + 2), t, font=f(DISP, 54), fill=WHITE)
     d.text((192, yy + 58), s, font=f(B6, 31), fill=(205, 220, 236))
     yy += 130
-# Code-Ticket
+# Login-Ticket
 tk = Image.new('RGBA', (W - 140, 230), (0, 0, 0, 0)); td = ImageDraw.Draw(tk)
 td.rounded_rectangle((0, 0, tk.width - 1, 229), radius=34, fill=LIME)
 for cx in (0, tk.width): td.ellipse((cx - 30, 85, cx + 30, 145), fill=(0, 0, 0, 0))
 td.line((300, 30, 300, 200), fill=LIMEINK + (120,), width=4)
-td.text((150, 78), 'TEAM-', font=f(DISP, 50), fill=LIMEINK, anchor='mm'); td.text((150, 140), 'CODE', font=f(DISP, 50), fill=LIMEINK, anchor='mm')
-td.text((340 + (tk.width - 340) / 2, 118), 'BENGALO', font=f(DISP, 128), fill=LIMEINK, anchor='mm')
+td.text((150, 78), 'DEIN', font=f(DISP, 50), fill=LIMEINK, anchor='mm'); td.text((150, 140), 'LOGIN', font=f(DISP, 50), fill=LIMEINK, anchor='mm')
+td.text((340 + (tk.width - 340) / 2, 118), 'TSV-DECKEL', font=f(DISP, 104), fill=LIMEINK, anchor='mm')
 img.alpha_composite(tk.rotate(-2, expand=True, resample=Image.BICUBIC), (60, 1050))
 save(img, 'feed-07-mitmachen')
 
@@ -276,7 +276,7 @@ y = label(img, 52, 170, 'DAS TIPPSPIEL', 118, WHITE, NAVY, angle=-3)
 y = label(img, 64, y - 24, 'IST LIVE!', 140, LIME, LIMEINK, angle=-3)
 p = phone('v-home', 560, angle=4)
 img.alpha_composite(p, (W // 2 - p.width // 2 + 40, 560))
-band(img, 1640, 96, 'TEAM-CODE BENGALO   +++   LINK IN DER GRUPPE', fill=LIME, ink=LIMEINK, angle=-3)
+band(img, 1640, 96, 'LOGIN: TSV-DECKEL   +++   LINK IN DER GRUPPE', fill=LIME, ink=LIMEINK, angle=-3)
 band(img, 1770, 80, 'SOTZWEILER-BERGWEILER   +++   KREISLIGA A NAHE', fill=PU, ink=WHITE, angle=2)
 save(img, 'status-02-live')
 
@@ -288,5 +288,5 @@ y = label(img, 64, y - 24, 'TIPPT,', 128, WHITE, NAVY, angle=-3)
 y = label(img, 76, y - 24, 'HOLT DIE', 128, WHITE, NAVY, angle=-3)
 y = label(img, 88, y - 24, 'BRATWURST.', 128, RED, WHITE, angle=-3)
 para(img, 70, 1560, 'Tippschluss ist Anpfiff. Rückrunde ab 24.02.', 46, WHITE, W - 140, font=B8)
-para(img, 70, 1680, 'Link und Team-Code in der Gruppe.', 40, (220, 232, 244), W - 140, font=B7)
+para(img, 70, 1680, 'Link in der Gruppe. Anmelden mit TSV-Deckel.', 40, (220, 232, 244), W - 140, font=B7)
 save(img, 'status-03-bratwurst')

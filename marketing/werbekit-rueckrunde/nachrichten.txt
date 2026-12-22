@@ -1,6 +1,9 @@
 WERBE-KIT RÜCKRUNDE – TEXTE ZUM KOPIEREN
-(*Sternchen* = fett, _Unterstrich_ = kursiv in WhatsApp. [LINK] vor dem Senden durch den echten Link ersetzen.
-Team-Code ist BENGALO.)
+(*Sternchen* = fett, _Unterstrich_ = kursiv in WhatsApp. Der Link steht schon drin.
+Anmelden geht mit dem TSV-Deckel-Konto. Einen Team-Code gibt es nicht mehr.)
+
+VOR DEM START PRÜFEN
+Ein TSV-Deckel-Admin muss die Konten der Mitspieler für die TSV-Cloud-Apps freigeben, sonst klappt die Anmeldung nicht.
 
 SO SPIELST DU DAS KIT AUS
 1. Ein paar Tage vorher: Status status-01-hund.jpg + Teaser-Nachricht (1)
@@ -21,11 +24,11 @@ Startschuss kommt die Tage. 🔥
 ────────────────────────
 ⚽ *Das Tippspiel ist live!* ⚽
 
-👉 [LINK]
-🔑 Team-Code: *BENGALO*
+👉 https://kreisliga-tippspiel.tsv.gigges.de
+🔑 Anmelden mit deinem *TSV-Deckel*-Konto
 
 *So geht’s:*
-1. Link öffnen, mit Name, E-Mail, Passwort und Team-Code registrieren
+1. Link öffnen, mit Benutzername und Passwort vom TSV-Deckel anmelden und deinen Namen für die Rangliste eintragen
 2. Aufs Handy holen:
    🍏 iPhone: In Safari auf _Teilen_ → _Zum Home-Bildschirm_
    🤖 Android: In Chrome auf Menü → _App installieren_
@@ -36,6 +39,8 @@ Startschuss kommt die Tage. 🔥
 📏 Richtige Tordifferenz = 3
 ↗️ Richtiger Sieger = 2
 
+Anmeldung klappt nicht oder du hast kein TSV-Deckel-Konto? Schreib mir kurz.
+
 Tippschluss ist immer der Anpfiff. Los geht’s am 24.02. mit den Nachholspielen.
 Rangliste, Spieltagsbericht, Spielerprofil und Sammelkarten gibt’s dazu. Und die alte Regel gilt: *Wer nicht tippt, holt die Bratwurst.* 🌭
 
@@ -43,7 +48,7 @@ Rangliste, Spieltagsbericht, Spielerprofil und Sammelkarten gibt’s dazu. Und d
 3) NACHZÜGLER (mit status-03-bratwurst.jpg)
 ────────────────────────
 Kurze Durchsage: [ANZAHL] von uns tippen schon. Ein paar fehlen noch, ihr wisst, wer gemeint ist. 👀
-Anmelden dauert eine Minute: [LINK] (Code: *BENGALO*)
+Anmelden dauert eine Minute: https://kreisliga-tippspiel.tsv.gigges.de (mit deinem TSV-Deckel-Konto)
 Sonst holst du die Bratwurst. 🌭
 
 ────────────────────────
@@ -52,13 +57,13 @@ Sonst holst du die Bratwurst. 🌭
 🏆 *Spieltag [NR] ist durch!*
 Tagessieger: *[NAME]* mit [PUNKTE] Punkten 👑
 Rote Laterne: [NAME] 🏮
-Der ganze Bericht steht in der App: [LINK]
+Der ganze Bericht steht in der App: https://kreisliga-tippspiel.tsv.gigges.de
 
 ────────────────────────
 5) STATUS-TEXTE
 ────────────────────────
 status-01-hund:       Sogar der Hund hat schon getippt. 🐶
-status-02-live:       Tipp die Kreisliga. ⚽🔥 Code: BENGALO
+status-02-live:       Tipp die Kreisliga. ⚽🔥 Link in der Gruppe, Login mit TSV-Deckel.
 status-03-bratwurst:  Wer nicht tippt, holt die Bratwurst. 🌭
 
 ────────────────────────
