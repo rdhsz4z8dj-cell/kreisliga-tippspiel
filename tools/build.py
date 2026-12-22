@@ -2,7 +2,7 @@
 Aufruf: python3 tools/build.py <pfad/zur/app/index.html>"""
 import re, sys, pathlib
 src = pathlib.Path(sys.argv[1]).read_text()
-head = '''<meta name="theme-color" content="#1557c0">
+head = '''<meta name="theme-color" content="#eef3f8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">

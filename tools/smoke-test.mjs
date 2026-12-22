@@ -37,9 +37,23 @@ r = await call('PATCH', `/api/docs/fixtures/${fid}`, 'player@example.org', { dat
 r = await call('PATCH', '/api/docs/meta/members', 'admin@example.org', { data: { nick: { [pid]: 'Hansi' } } }); ok('admin merges meta', r.s === 200 && r.j.data.out && r.j.data.nick[pid] === 'Hansi', r.j);
 r = await call('PATCH', `/api/docs/fixtures/${fid}`, 'admin@example.org', { data: { st: 'beendet', hg: 2, ag: 1 } }); ok('admin closes fixture', r.s === 200, r.j);
 r = await call('PUT', `/api/docs/tips/${pid}`, 'player@example.org', { data: { t: { [fid]: [0, 0] } } }); ok('locked tip rejected 409', r.s === 409, r.j);
+const open2 = docs.find(d => d.path.startsWith('fixtures/') && d.path !== open.path && d.data.st === 'geplant' && new Date(d.data.ko) > new Date()).path.split('/')[1];
+r = await call('PUT', `/api/docs/tips/${pid}`, 'player@example.org', { data: { t: { [fid]: [2, 1], [open2]: [1, 1] } } }); ok('new tip works while older tip is locked', r.s === 200, r.j);
 r = await call('PUT', '/api/docs/evil/x', 'admin@example.org', { data: {} }); ok('bad collection rejected', r.s === 403, r.s);
 
 r = await call('GET', '/api/profiles', 'player@example.org'); ok('profiles', r.j.some(p => p.name === 'Hans Meier'), r.j);
+// Profilbild
+const jpg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64');
+r = await call('PUT', '/api/me/avatar', 'player@example.org', { image: jpg }); ok('avatar saved', r.s === 200 && r.j.avatar, r.j);
+r = await call('GET', '/api/profiles', 'admin@example.org'); ok('avatar in profiles', r.j.find(p => p.id === pid)?.avatar && !r.j.find(p => p.id === adm.j.id)?.avatar, r.j);
+r = await call('GET', `/api/avatar/${pid}`, 'admin@example.org'); ok('avatar served as jpeg', r.s === 200 && r.h.get('content-type') === 'image/jpeg', r.s);
+r = await call('GET', `/api/avatar/${pid}`); ok('avatar needs login', r.s === 401, r.s);
+r = await call('PUT', '/api/me/avatar', 'player@example.org', { image: 'data:image/jpeg;base64,' + Buffer.from('<svg onload=x>').toString('base64') }); ok('fake image rejected', r.s === 400, r.j);
+r = await call('PUT', '/api/me/avatar', 'player@example.org', { image: 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(210 * 1024)]).toString('base64') }); ok('large image rejected', r.s === 413, r.j);
+r = await call('DELETE', '/api/me/avatar', 'player@example.org'); ok('avatar deleted', r.s === 200, r.j);
+r = await call('GET', `/api/avatar/${pid}`, 'player@example.org'); ok('avatar gone', r.s === 404, r.s);
+r = await call('GET', '/api/me', '4987c894-9ccf-4843-89b0-339d0c087abc@example.org'); ok('no technical id as name', r.j.name === '' && r.j.nameSet === false, r.j);
+
 r = await call('GET', '/api/push/key', 'player@example.org'); ok('vapid key', typeof r.j.key === 'string' && r.j.key.length > 60, r.j);
 r = await call('POST', '/api/push/subscribe', 'player@example.org', { sub: { endpoint: 'http://x' } }); ok('bad sub rejected', r.s === 400);
 r = await call('POST', '/api/notify', 'player@example.org', { test: true }); ok('test notify (no device)', r.s === 200 && r.j.sent === 0, r.j);

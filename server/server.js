@@ -54,7 +54,24 @@ async function setupVapid() {
   vapidPublic = k.vapid_public_key;
 }
 
+/* ---------- Profilbilder ---------- */
+const AVATAR_MAX = 200 * 1024;
+// Nur echte JPEG-, PNG- oder WebP-Daten annehmen (die App schickt ein fertig zugeschnittenes JPEG mit 320 px)
+function parseAvatar(v) {
+  const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(typeof v === 'string' ? v : '');
+  if (!m) return null;
+  const b = Buffer.from(m[1], 'base64');
+  if (b.length > AVATAR_MAX) throw Object.assign(new Error('Bild ist zu groß'), { status: 413 });
+  const mime = b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'image/jpeg'
+    : b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'image/png'
+    : b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' ? 'image/webp' : null;
+  return mime && { mime, data: b };
+}
+
 /* ---------- Wer ist angemeldet? ---------- */
+// Manche Konten haben als Adresse nur eine technische Kennung (UUID). Die ist kein brauchbarer Namensvorschlag.
+const technical = s => /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}/i.test(s);
+const suggestedName = u => !u.name_set && technical(u.name) ? '' : u.name;
 async function currentUser(req) {
   let email = req.headers['x-forwarded-email'];
   if (!email && process.env.DEV_MEMBER_EMAIL) email = process.env.DEV_MEMBER_EMAIL;
@@ -148,7 +165,7 @@ async function api(req, res, url) {
   if (!me) return json(res, 401, { error: 'nicht angemeldet' });
   const p = url.pathname, m = req.method;
 
-  if (p === '/api/me' && m === 'GET') return json(res, 200, { id: me.id, name: me.name, nameSet: me.name_set, isAdmin: me.is_admin, test: IS_TEST });
+  if (p === '/api/me' && m === 'GET') return json(res, 200, { id: me.id, name: suggestedName(me), nameSet: me.name_set, isAdmin: me.is_admin, test: IS_TEST });
   if (p === '/api/me' && m === 'PUT') {
     const name = String((await readBody(req)).name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     if (!name) return json(res, 400, { error: 'Name fehlt' });
@@ -157,8 +174,29 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/profiles' && m === 'GET') {
-    const { rows } = await pool.query('select id, name from users');
-    return json(res, 200, rows);
+    const { rows } = await pool.query('select u.id, u.name, u.name_set, a.version as avatar from users u left join avatars a on a.user_id = u.id');
+    return json(res, 200, rows.map(u => ({ id: u.id, name: suggestedName(u), avatar: u.avatar })));
+  }
+
+  if (p === '/api/me/avatar' && m === 'PUT') {
+    const img = parseAvatar((await readBody(req)).image);
+    if (!img) return json(res, 400, { error: 'kein gültiges Bild' });
+    const version = crypto.createHash('sha1').update(img.data).digest('base64url').slice(0, 12);
+    await pool.query(`insert into avatars(user_id, mime, data, version) values ($1, $2, $3, $4)
+      on conflict (user_id) do update set mime = excluded.mime, data = excluded.data, version = excluded.version, updated_at = now()`, [me.id, img.mime, img.data, version]);
+    return json(res, 200, { avatar: version });
+  }
+  if (p === '/api/me/avatar' && m === 'DELETE') {
+    await pool.query('delete from avatars where user_id = $1', [me.id]);
+    return json(res, 200, { avatar: null });
+  }
+  const am = p.match(/^\/api\/avatar\/([A-Za-z0-9._-]{1,100})$/);
+  if (am && m === 'GET') {
+    const { rows } = await pool.query('select mime, data from avatars where user_id = $1', [am[1]]);
+    if (!rows.length) return json(res, 404, { error: 'kein Bild' });
+    // Die Adresse enthält die Version (?v=), ein neues Foto hat also eine neue Adresse
+    res.writeHead(200, { 'Content-Type': rows[0].mime, 'Content-Length': rows[0].data.length, 'Cache-Control': 'private, max-age=604800', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(rows[0].data);
   }
 
   if (p === '/api/docs' && m === 'GET') {
