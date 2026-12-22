@@ -1,3 +1,5 @@
+> **Veraltet:** Diese Anleitung beschreibt die frühere Version mit Supabase und Netlify. Die App läuft jetzt auf TSV Cloud, siehe [README.md](README.md).
+
 # Kreisliga-Tippspiel als eigene Website (PWA)
 
 Die App aus dem Claude-Artifact läuft hier als eigene Website.

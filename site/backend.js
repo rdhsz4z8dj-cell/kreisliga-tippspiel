@@ -87,8 +87,18 @@
     finally { btn.disabled = false; }
   });
 
+  // Nur in der Testversion (APP_STAGE=test): Hinweis, damit niemand sie mit der echten App verwechselt
+  function showTestBadge() {
+    document.title = 'TEST ' + document.title;
+    const el = document.createElement('div');
+    el.textContent = 'Testversion';
+    el.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:95;pointer-events:none;background:#7b4dff;color:#fff;font:700 12px/1 system-ui,sans-serif;padding:6px 12px;border-radius:99px';
+    document.body.appendChild(el);
+  }
+
   api('GET', '/api/me').then(p => {
     profile = p;
+    if (p.test) showTestBadge();
     if (!p.nameSet) showNameForm(); else resolveReady();
   }).catch(e => { console.error(e); toast('Keine Verbindung zum Server. Bitte später nochmal probieren.'); });
 

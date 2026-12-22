@@ -14,6 +14,7 @@ const SITE = path.resolve(HERE, '..', 'site');
 const PORT = +process.env.PORT || 8080;
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const APP_URL = process.env.APP_URL || 'https://kreisliga-tippspiel.tsv.gigges.de';
+const IS_TEST = process.env.APP_STAGE === 'test'; // Testversion: eigene App mit eigener Datenbank, zeigt einen Hinweis
 const NOTIFY_EVERY_MS = 15 * 60e3;
 const LOCK_MIGRATE = 7101, LOCK_NOTIFY = 7102;
 
@@ -147,12 +148,12 @@ async function api(req, res, url) {
   if (!me) return json(res, 401, { error: 'nicht angemeldet' });
   const p = url.pathname, m = req.method;
 
-  if (p === '/api/me' && m === 'GET') return json(res, 200, { id: me.id, name: me.name, nameSet: me.name_set, isAdmin: me.is_admin });
+  if (p === '/api/me' && m === 'GET') return json(res, 200, { id: me.id, name: me.name, nameSet: me.name_set, isAdmin: me.is_admin, test: IS_TEST });
   if (p === '/api/me' && m === 'PUT') {
     const name = String((await readBody(req)).name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     if (!name) return json(res, 400, { error: 'Name fehlt' });
     await pool.query('update users set name = $1, name_set = true where id = $2', [name, me.id]);
-    return json(res, 200, { id: me.id, name, nameSet: true, isAdmin: me.is_admin });
+    return json(res, 200, { id: me.id, name, nameSet: true, isAdmin: me.is_admin, test: IS_TEST });
   }
 
   if (p === '/api/profiles' && m === 'GET') {

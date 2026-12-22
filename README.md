@@ -9,3 +9,16 @@ https://kreisliga-tippspiel.tsv.gigges.de
 - Anmeldung macht TSV Cloud (jeder Mitspieler braucht eine Einladung ins TSV-Portal); Spielleitung über `ADMIN_EMAILS` beim Deploy
 - Deploy: `docker build --platform linux/amd64 -t registry.tsv.gigges.de/kreisliga-tippspiel/web:<tag> .`, pushen, per TSV-Cloud-MCP `deploy_app`
 - Test lokal: `tools/smoke-test.mjs` (nur gegen eine Testdatenbank)
+
+## Updates: erst test, dann live
+
+| Branch | App in der TSV Cloud | Deploy-Werte (`values.env`) |
+|---|---|---|
+| `test` | https://kreisliga-tippspiel-test.tsv.gigges.de (eigene Datenbank) | `APP_STAGE=test`, `APP_URL=https://kreisliga-tippspiel-test.tsv.gigges.de` |
+| `main` | https://kreisliga-tippspiel.tsv.gigges.de | `ADMIN_EMAILS` wie beim letzten Deploy |
+
+1. Änderung auf `test` committen, Image mit dem Commit als Tag bauen und als `kreisliga-tippspiel-test` deployen.
+2. Am Handy ausprobieren (oben steht „Testversion“).
+3. Erst nach Freigabe `test` nach `main` mergen und von dort als `kreisliga-tippspiel` deployen.
+
+Datenbank-Änderungen immer als neue Datei in `server/migrations/` anlegen, bestehende nicht ändern: Sie laufen beim Start genau einmal.
