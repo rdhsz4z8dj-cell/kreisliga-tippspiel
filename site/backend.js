@@ -55,14 +55,10 @@
   #auth .tst{margin:0;justify-self:start}
   #auth .msg{margin:0;font-size:14px;color:var(--mute)}
   #auth .msg.err{color:var(--bad);font-weight:700}
-  .pushc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:var(--navy);color:#fff;border-radius:var(--r);padding:16px;margin-top:12px;box-shadow:var(--sh)}
-  .pushc .bell{grid-row:span 2;width:52px;height:52px;border-radius:16px;background:var(--lime);color:var(--limeink);display:grid;place-items:center}
-  .pushc .bell svg{width:28px;height:28px}
-  .pushc b{font:italic 800 22px/1 var(--disp);text-transform:uppercase}
-  .pushc p{margin:0;font-size:14px;line-height:1.35;color:#c9d8e8}
-  .pushc .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .pushc .x{position:absolute;top:6px;right:6px;background:none;border:0;color:#9fb3c8;font-size:22px;line-height:1;padding:6px 10px}
-  .pushc .steps{grid-column:1/-1;margin:8px 0 0;padding-left:20px;font-size:14px;color:#c9d8e8;line-height:1.5}
+  .pushc{display:flex;align-items:center;gap:4px;margin-top:12px;padding:4px 4px 4px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+  .pushc a{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;color:inherit;text-decoration:none;font-weight:700}
+  .pushc .i{color:var(--putx)}
+  .pushc .x{width:48px;height:48px;background:none;border:0;color:var(--mute);font-size:22px;line-height:1}
   `;
   const style = document.createElement('style'); style.textContent = AUTH_CSS; document.head.appendChild(style);
 
@@ -190,9 +186,7 @@
   // Home: nur ein Hinweis, solange Erinnerungen noch möglich, aber nicht eingeschaltet sind
   function homeCard() {
     if (!['aus', 'installieren'].includes(pushState) || localStorage.getItem('tipp-push-x') === '1') return '';
-    const x = '<button class="x" data-push="x" aria-label="Ausblenden">×</button>';
-    if (pushState === 'installieren') return `<div class="pushc">${x}<span class="bell">${BELL}</span><b>Erinnerungen holen</b><p>Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt:</p><ol class="steps">${IOS_STEPS}</ol></div>`;
-    return `<div class="pushc">${x}<span class="bell">${BELL}</span><b>Nie mehr vergessen</b><p>${WHAT}</p><div class="acts"><button class="btn sm lime" data-push="an">Erinnerungen einschalten</button></div></div>`;
+    return `<div class="pushc"><a href="#profil">${BELL}Erinnerungen einschalten</a><button class="x" data-push="x" aria-label="Hinweis ausblenden">×</button></div>`;
   }
   // Einstellungen: ein Schalter, darunter was gerade gilt
   function pushRows(sw, ico) {
