@@ -1,7 +1,7 @@
 /* Service Worker: Offline-Grundgerüst und Push-Benachrichtigungen.
    Die App liegt hinter der TSV-Cloud-Anmeldung: Seitenaufrufe immer zuerst übers Netz (sonst sieht man die
    Anmeldung nie), nur echte eigene Dateien cachen, nie /api/... und nie Weiterleitungen. */
-const V = 'tipp-v5';
+const V = 'tipp-v6';
 const CORE = ['./', 'index.html', 'backend.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-96.png', 'img/team.jpg'];
 
 self.addEventListener('install', e => {

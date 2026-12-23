@@ -413,6 +413,7 @@ textarea{width:100%;min-height:150px;font:500 14px/1.5 ui-monospace,Menlo,monosp
 .own .fs small{color:#c9dbee}
 .dots{display:flex;gap:4px}
 .dots i{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;font:800 italic 14px/1 var(--disp);font-style:normal;color:#fff}
+.dots.wide i{width:auto;padding:0 7px}
 .dots .fS{background:#1f9d55}.dots .fU{background:#8fa7bf}.dots .fN{background:#d6453a}
 .h2h,.vd{grid-column:1/-1;margin:0;font-size:13px;font-weight:600;color:var(--mute)}
 .own .h2h{color:#c9dbee}
@@ -554,7 +555,7 @@ const crest=(t,c='')=>`<span class="av ${c}" style="background:${t===S.meta.team
 const pav=(id,c='sm')=>{const n=nm(id),p=n.split(/\s+/),me=id===S.me;return`<span class="av ${c}" style="background:${me?'var(--me)':col('p'+n)}" aria-hidden="true">${esc(((p[0]?.[0]||'?')+(p[1]?.[0]||'')).toUpperCase())}${S.pics[id]?`<img src="${esc(S.pics[id])}" alt="" onerror="this.remove()">`:''}</span>`};
 
 /* ---------- Zustand ---------- */
-const S={mode:'demo',preview:false,fx:[],tips:{},names:{},pics:{},me:'me',meta:{name:'Beispiel-Liga',team:'SV Eichholz',base:[]},canEdit:true,nick:{},out:{},view:'home',md:null,bmd:null,lmd:null,amd:null,db:null,live:{fx:[],tips:{},meta:null}};
+const S={mode:'demo',preview:false,fx:[],tips:{},names:{},pics:{},fcOpen:new Set(),me:'me',meta:{name:'Beispiel-Liga',team:'SV Eichholz',base:[]},canEdit:true,nick:{},out:{},view:'home',md:null,bmd:null,lmd:null,amd:null,db:null,live:{fx:[],tips:{},meta:null}};
 
 /* ---------- Beispieldaten (synthetisch) ---------- */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -878,15 +879,18 @@ function cropPhoto(img,url){
 function form(t,before){
  const l=S.fx.filter(m=>m.st==='beendet'&&(m.h===t||m.a===t)&&kick(m)<before).sort((a,b)=>kick(b)-kick(a)).slice(0,5);
  return l.map(m=>{const g=m.h===t?m.hg:m.ag,o=m.h===t?m.ag:m.hg;return{r:g>o?'S':g<o?'N':'U',m,g,o}})}
+// Vergleicht die letzten 5 Spiele. Solange davon noch keine 3 eingetragen sind (Start der Rückrunde), zählt die Saisonbilanz aus der Tabelle.
 function formHTML(m){
- const T=leagueTable(),pos=t=>T.findIndex(r=>r.t===t)+1,row=t=>T.find(r=>r.t===t);
- const side=t=>{const f=form(t,kick(m)),pts=f.reduce((a,x)=>a+(x.r==='S'?3:x.r==='U'?1:0),0),r=row(t);
-  return{f,pts,html:`<div class="fs"><b>${esc(short(t))}</b><span class="dots">${f.length?f.map(x=>`<i class="f${x.r}" title="${esc(x.m.h)} ${x.m.hg}:${x.m.ag} ${esc(x.m.a)}">${x.r}</i>`).join(''):'<small>noch keine Spiele</small>'}</span><small>${pos(t)?pos(t)+'. Platz':''}${r&&r.sp?` · ${r.tf}:${r.tg} Tore`:''}</small></div>`}};
- const H=side(m.h),A=side(m.a);
+ const T=leagueTable(),ko=kick(m),f={h:form(m.h,ko),a:form(m.a,ko)},enough=f.h.length>=3&&f.a.length>=3;
+ const row=t=>T.find(r=>r.t===t),R={h:row(m.h),a:row(m.a)},season=!enough&&R.h?.sp&&R.a?.sp,de=(x,n=1)=>x.toFixed(n).replace('.',',');
+ const side=(t,k)=>{const r=R[k],dots=f[k].map(x=>`<i class="f${x.r}" title="${esc(x.m.h)} ${x.m.hg}:${x.m.ag} ${esc(x.m.a)}">${x.r}</i>`).join('');
+  return`<div class="fs"><b>${esc(short(t))}</b>${season?`<span class="dots wide"><i class="fS">${r.s} S</i><i class="fU">${r.u} U</i><i class="fN">${r.n} N</i></span>`:`<span class="dots">${dots||'<small>noch keine Spiele</small>'}</span>`}<small>${r?`${T.indexOf(r)+1}. Platz${r.sp?season?`<br>${de(r.pk/r.sp)} Punkte pro Spiel<br>${de(r.tf/r.sp)} : ${de(r.tg/r.sp)} Tore pro Spiel`:` · ${r.tf}:${r.tg} Tore`:''}`:''}</small></div>`};
  const h2h=S.fx.filter(x=>x.st==='beendet'&&x.id!==m.id&&((x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h))).sort((a,b)=>kick(b)-kick(a))[0];
- const d=H.pts-A.pts;
- const verdict=!H.f.length&&!A.f.length?'Noch zu wenig Spiele für eine Prognose.':Math.abs(d)<=2?'Formcheck sagt: enges Ding, alles drin.':d>0?`Formcheck sagt: ${short(m.h)} ist besser drauf.`:`Formcheck sagt: ${short(m.a)} ist besser drauf.`;
- return`<details class="fc"><summary>${ico('chart')}Formcheck<span>letzte 5 Spiele</span>${ico('chev')}</summary><div class="fcb">${H.html}${A.html}${h2h?`<p class="h2h">Letztes Duell: ${esc(short(h2h.h))} ${h2h.hg}:${h2h.ag} ${esc(short(h2h.a))}</p>`:''}<p class="vd">${esc(verdict)}</p></div></details>`}
+ const sum=l=>l.reduce((a,x)=>a+(x.r==='S'?3:x.r==='U'?1:0),0);
+ // Unterschied in Punkten auf 5 Spiele gerechnet, damit beide Vergleiche dieselbe Schwelle haben
+ const d=season?(R.h.pk/R.h.sp-R.a.pk/R.a.sp)*5:sum(f.h)-sum(f.a),better=short(d>0?m.h:m.a);
+ const verdict=!season&&!enough?'Noch zu wenig Spiele für eine Prognose.':Math.abs(d)<=2?'Formcheck sagt: enges Ding, alles drin.':season?`Formcheck sagt: ${better} spielt die bessere Saison.`:`Formcheck sagt: ${better} ist besser drauf.`;
+ return`<details class="fc" data-fc="${esc(m.id)}"${S.fcOpen.has(m.id)?' open':''}><summary>${ico('chart')}Formcheck<span>${season?'Saison bisher':'letzte 5 Spiele'}</span>${ico('chev')}</summary><div class="fcb">${side(m.h,'h')}${side(m.a,'a')}${h2h?`<p class="h2h">Letztes Duell: ${esc(short(h2h.h))} ${h2h.hg}:${h2h.ag} ${esc(short(h2h.a))}</p>`:''}<p class="vd">${esc(verdict)}</p></div></details>`}
 
 /* ---------- Sprüche ---------- */
 const SPR={
@@ -952,7 +956,7 @@ document.addEventListener('input',e=>{if(e.target.id==='pname')S.nameDraft=e.tar
 document.addEventListener('submit',async e=>{if(e.target.id!=='nameform')return;e.preventDefault();
  const v=e.target.name.value.trim(),b=e.target.querySelector('button');if(!v)return toast('Bitte trag einen Namen ein.');b.disabled=true;
  try{await window.tippWeb.saveName(v);S.nameDraft=null;document.activeElement?.blur?.();toast('Name gespeichert');render(true)}catch(err){b.disabled=false;toast('Der Name wurde nicht gespeichert. Bitte nochmal versuchen.')}});
-document.addEventListener('toggle',e=>{const m=e.target;if(m.matches?.('.mem')){if(m.open)S.memOpen=m.dataset.mem;else if(S.memOpen===m.dataset.mem)S.memOpen=null}},true);
+document.addEventListener('toggle',e=>{const m=e.target;if(m.matches?.('.fc')){m.open?S.fcOpen.add(m.dataset.fc):S.fcOpen.delete(m.dataset.fc);return}if(m.matches?.('.mem')){if(m.open)S.memOpen=m.dataset.mem;else if(S.memOpen===m.dataset.mem)S.memOpen=null}},true);
 document.addEventListener('focusin',e=>{if(e.target.matches('input.sc'))e.target.select()});
 document.addEventListener('focusout',e=>{if(e.target.matches('input.sc')&&S.dirty)setTimeout(()=>{if(!document.activeElement?.matches?.('input.sc')){S.dirty=false;render(true)}},50)});
 let D=null;
