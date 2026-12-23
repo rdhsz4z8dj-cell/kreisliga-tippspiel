@@ -22,3 +22,7 @@ https://kreisliga-tippspiel.tsv.gigges.de
 3. Erst nach Freigabe `test` nach `main` mergen und von dort als `kreisliga-tippspiel` deployen.
 
 Datenbank-Änderungen immer als neue Datei in `server/migrations/` anlegen, bestehende nicht ändern: Sie laufen beim Start genau einmal.
+
+## Ergebnisse per Link vorausfüllen
+
+`/?ergebnisse=<Spiel-id>_<Heimtore>-<Gasttore>,<Spiel-id>_...` öffnet für die Spielleitung eine Liste mit den Ergebnissen und einem Knopf zum Speichern. Die Spiel-id ist der Teil hinter `fixtures/` in der Datenbank, z. B. `md18-sc-falscheid-2-tsv-sotzweiler-bergweiler`. Der Link selbst speichert nichts. Ausgefallene Spiele einfach weglassen, Nachholspiele aus anderen Spieltagen können mit in denselben Link.
